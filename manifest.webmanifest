@@ -1,0 +1,16 @@
+{
+  "name": "Paper Notebook",
+  "short_name": "Notebook",
+  "description": "A realistic paper notebook in your browser — 3D page turning, handwriting fonts, ink, covers and multiple notebooks.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1c1b19",
+  "theme_color": "#1c1b19",
+  "categories": ["productivity", "lifestyle", "education"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
