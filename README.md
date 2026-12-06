@@ -35,6 +35,7 @@ Morning pages, from Julia Cameron's [*The Artist's Way*](https://en.wikipedia.or
 - **A fresh, dated page every morning.** Press <kbd>D</kbd> (Today) and the notebook opens to a clean page stamped with today's date, or back to the one you started earlier.
 - **It feels like longhand.** Write in a handwriting font on real ruled A4 paper, and watch the pages fill and turn as you go.
 - **Just keep writing.** Text flows onto the next page by itself, so you never stop to scroll or make room.
+- **A timer for the ritual.** Press <kbd>W</kbd> and pick 30 minutes (marked "morning pages") or any length. The countdown sits quietly with the date, a soft bell rings at the end, and you see how many words you wrote.
 - **No distractions.** Full screen (<kbd>F</kbd>), an auto-hiding toolbar, and the desk lamp (<kbd>L</kbd>) for an early, dark morning.
 - **Truly private.** Pages never leave your device: no account, no cloud, nothing to log in to. Morning pages aren't meant to be read by anyone, and these can't be.
 - **A dedicated notebook.** Keep a separate "Morning Pages" notebook on your shelf, with its own cover, next to your journal and to-do lists.
@@ -74,6 +75,7 @@ Grab a page edge or corner and drag: the page follows your hand in 3D, with ligh
 - **Pen, highlighter and eraser.** The ink line thins as you write faster, like a fountain pen, and responds to stylus pressure. Undo with <kbd>⌘Z</kbd>.
 - **Checklists.** Type `[] ` to get a checkbox; ticking it crosses the line out. `->` becomes →.
 - **Dictation.** Speak and your words are written onto the page (Chrome and Edge).
+- **Writing timer.** Press <kbd>W</kbd> and choose "write for 15 minutes" (5–60 minutes, pomodoro, or any length). Pause it with one click; it keeps counting through a reload, shows in the browser tab, rings a soft bell and reports the words you wrote.
 - **Search everything** with <kbd>⌘K</kbd>, and jump straight to the page.
 - **Index tabs and a ribbon bookmark** stick out of the page edge, like in a real notebook.
 
@@ -134,6 +136,7 @@ Keep as many notebooks as you like: a journal, a sketchbook, recipes, work. Each
 | <kbd>⌘Z</kbd> | Undo ink | | <kbd>V</kbd> | Book ⇄ scroll view |
 | <kbd>C</kbd> | Close / open the notebook | | <kbd>L</kbd> | Desk lamp |
 | <kbd>F</kbd> | Full screen | | <kbd>Esc</kbd> | Stop editing / close panels |
+| <kbd>W</kbd> | Writing timer | | | |
 
 ## 🚀 Getting started
 

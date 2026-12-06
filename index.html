@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paper Notebook — a realistic paper notepad in your browser</title>
-<meta name="description" content="A free, open-source, realistic paper notebook for the web: 3D page turning, A4 lined, squared and dotted paper, handwriting fonts, pen and highlighter, leather covers with gold foil, multiple notebooks. Perfect for journaling and morning pages. Private and offline-first — no account, no tracking.">
-<meta name="keywords" content="morning pages, the artist's way, journaling, daily journal, notebook, notepad, paper notebook, digital notebook, online notepad, journal, bullet journal, diary, page flip, realistic notebook, handwriting, notes app, offline notes, private notes, A4, lined paper, grid paper, dot grid, ukrainian, записник, блокнот, щоденник">
+<meta name="description" content="A free, open-source, realistic paper notebook for the web: 3D page turning, A4 lined, squared and dotted paper, handwriting fonts, pen and highlighter, a writing timer, leather covers with gold foil, multiple notebooks. Perfect for journaling and morning pages. Private and offline-first — no account, no tracking.">
+<meta name="keywords" content="morning pages, the artist's way, writing timer, freewriting, journaling, daily journal, notebook, notepad, paper notebook, digital notebook, online notepad, journal, bullet journal, diary, page flip, realistic notebook, handwriting, notes app, offline notes, private notes, A4, lined paper, grid paper, dot grid, ukrainian, записник, блокнот, щоденник">
 <meta name="author" content="Vasyl Hlodan">
 <meta name="theme-color" content="#1c1b19">
 <meta name="color-scheme" content="light dark">
@@ -341,6 +341,31 @@ body.dock-on .dock{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 [data-tip]:hover::before{content:attr(data-tip);position:fixed;transform:translate(-50%,-46px);margin-left:18px;padding:5px 8px;border-radius:7px;background:#1c1a16;color:#f3ede0;font:500 11.5px/1 var(--sans);white-space:nowrap;pointer-events:none;z-index:300}
 
 /* ---------- menu, search, toast ---------- */
+/* ---------- writing timer ---------- */
+.tpill{position:relative;pointer-events:auto;align-self:center;margin-left:4px;display:none;align-items:center;gap:1px;padding:2px 2px 2px 4px;border-radius:999px;
+  background:var(--ui);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 0 1px var(--ui-line),0 8px 22px -10px rgba(0,0,0,.4);color:var(--ui-fg)}
+.tpill.on{display:flex}
+.tpill .tt{display:flex;align-items:center;gap:7px;padding:3px 7px 3px 3px;border-radius:999px;font:600 12.5px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tpill .tt:hover{background:var(--ui-hover)}
+.tpill svg.ring{width:18px;height:18px;transform:rotate(-90deg)}
+.tpill .ring circle{fill:none;stroke-width:3}
+.tpill .ring .bg{stroke:var(--ui-line)}
+.tpill .ring .fg{stroke:var(--ui-fg);stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.tpill.paused .tt{opacity:.6}
+.tpill.done{animation:tdone 1s ease 3}
+@keyframes tdone{50%{box-shadow:0 0 0 3px #e0b44a,0 8px 22px -10px rgba(0,0,0,.4)}}
+.tpill .tx{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--ui-mute);font-size:15px}
+.tpill .tx:hover{background:var(--ui-hover);color:var(--ui-fg)}
+.tpop{min-width:268px;padding:14px}
+.tpop h4{margin:2px 4px 12px;font:italic 500 21px/1 var(--serif)}
+.tpresets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tpresets button{padding:10px 0;border-radius:10px;box-shadow:0 0 0 1px var(--ui-line);font:600 14px var(--sans);display:block;text-align:center}
+.tpresets button small{display:block;font:500 10px var(--sans);color:var(--ui-mute);margin-top:2px}
+.tpresets button:hover{background:var(--ui-hover)}
+.tcustom{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--ui-mute)}
+.tcustom input{width:64px;font:600 14px var(--sans);color:var(--ui-fg);background:var(--ui-hover);border:1px solid var(--ui-line);border-radius:8px;padding:7px 8px;outline:none;user-select:text}
+.tcustom .go{margin-left:auto;padding:8px 14px;border-radius:9px;background:var(--ui-fg);color:var(--ui-solid);font:600 13px var(--sans)}
+.tpop .note{margin:10px 4px 0}
 .menu{position:fixed;z-index:200;min-width:220px;padding:6px;border-radius:12px;background:var(--ui-solid);box-shadow:0 0 0 1px var(--ui-line),0 18px 40px -12px rgba(0,0,0,.35);display:none}
 .menu.open{display:block}
 .menu button{display:flex;justify-content:space-between;gap:20px;width:100%;text-align:left;padding:9px 10px;border-radius:8px;font-size:13.5px}
@@ -442,7 +467,7 @@ body.dock-on .dock{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 <body>
 
 <header>
-  <div class="hrow"><span class="dayname" id="dayname"></span><span class="dateline"><span id="dateStr"></span><span class="sep opt">·</span><span class="opt" id="weekStr"></span><span class="sep opt">·</span><span class="opt" id="clock"></span></span></div>
+  <div class="hrow"><span class="dayname" id="dayname"></span><span class="dateline"><span id="dateStr"></span><span class="sep opt">·</span><span class="opt" id="weekStr"></span><span class="sep opt">·</span><span class="opt" id="clock"></span></span><div class="tpill" id="tpill"><button class="tt" id="tpToggle" title="Pause / resume"><svg class="ring" viewBox="0 0 24 24"><circle class="bg" cx="12" cy="12" r="9"/><circle class="fg" id="tpRing" cx="12" cy="12" r="9" stroke-dasharray="56.55" stroke-dashoffset="0"/></svg><span id="tpTime">15:00</span></button><button class="tx" id="tpStop" title="Stop timer">×</button></div></div>
   <div class="yearbar" id="yearbar"><i id="yearFill"></i></div>
 </header>
 
@@ -499,6 +524,7 @@ body.dock-on .dock{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
     <button class="b" id="todayBtn" data-tip="Today's page · D"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 15h2"/></svg></button>
     <button class="b" id="searchBtn" data-tip="Search · ⌘K"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
     <button class="b" id="tabBtn" data-tip="Add index tab"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M10 13h5M12.5 10.5v5"/></svg></button>
+    <button class="b" id="timerBtn" data-tip="Writing timer · W"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4M19 5l1.5 1.5"/></svg></button>
     <button class="b" id="libBtn" data-tip="All notebooks · N"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="18" rx="1"/><path d="m17 4.5 3.6-.9 2.4 16.5-3.6.9z"/></svg></button>
     <button class="b" id="viewBtn" data-tip="Scroll view · V"></button>
     <button class="b" id="closeBtn" data-tip="Close the notebook · C"><svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></button>
@@ -508,6 +534,7 @@ body.dock-on .dock{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
   </div>
 </nav>
 
+<div class="menu tpop" id="tpop"></div>
 <div class="menu" id="menu">
   <button data-act="print">Print this spread <kbd>⌘P</kbd></button>
   <button data-act="md">Export as Markdown</button>
@@ -1842,6 +1869,109 @@ function deleteNotebook(id) {
   });
 }
 $('#libBtn').addEventListener('click', openLibrary);
+
+/* ================= writing timer ================= */
+// "write for 15 minutes" — survives reloads, rings a soft bell and reports the words written
+const TKEY = 'paper.timer.v1';
+let TM = (() => { try { return JSON.parse(localStorage.getItem(TKEY)) || null; } catch (e) { return null; } })();
+const saveTM = () => { try { TM ? localStorage.setItem(TKEY, JSON.stringify(TM)) : localStorage.removeItem(TKEY); } catch (e) {} };
+const tpop = $('#tpop'), tpill = $('#tpill');
+function countWords() {
+  let n = 0;
+  for (const k in S.pages) { const h = S.pages[k].h; if (h) n += (htmlText(h).match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length; }
+  return n;
+}
+const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0'); };
+const remaining = () => TM ? (TM.paused != null ? TM.paused : TM.end - Date.now()) : 0;
+let tInt = null;
+function startTimer(min) {
+  min = clamp(Math.round(+min || 15), 1, 600);
+  TM = { total: min * 60000, end: Date.now() + min * 60000, paused: null, startWords: countWords(), book: LIB.active };
+  saveTM(); tpop.classList.remove('open'); runTimer();
+  toast(isUk() ? `Пишіть ${min} хв — таймер запущено` : `Write for ${min} min — timer started`);
+  // straight back to the page
+  if (!S.closed && S.set.tool === 'type') { const ed = lastEd && document.contains(lastEd) ? lastEd : editorOf(S.cur); if (ed) { ed.focus(); caretToEnd(ed); } }
+}
+function runTimer() {
+  clearInterval(tInt);
+  if (!TM) { tpill.classList.remove('on', 'paused'); tickDate(); return; }
+  tpill.classList.add('on'); tpill.classList.remove('done');
+  const tick = () => {
+    if (!TM) return;
+    const r = remaining();
+    if (r <= 0) return finishTimer();
+    $('#tpTime').textContent = fmt(r);
+    $('#tpRing').style.strokeDashoffset = (56.55 * (1 - r / TM.total)).toFixed(2);
+    tpill.classList.toggle('paused', TM.paused != null);
+    document.title = (TM.paused != null ? '⏸ ' : '⏱ ') + fmt(r) + ' · Paper Notebook';
+  };
+  tick(); tInt = setInterval(tick, 500);
+}
+function toggleTimer() {
+  if (!TM) return;
+  if (TM.paused != null) { TM.end = Date.now() + TM.paused; TM.paused = null; }
+  else TM.paused = Math.max(0, TM.end - Date.now());
+  saveTM(); runTimer();
+}
+function stopTimer() { TM = null; saveTM(); runTimer(); }
+function bell() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const now = AC.currentTime;
+    [[0, 659.25], [.28, 880], [.56, 1318.5]].forEach(([at, f]) => {
+      [1, 2.76, 5.4].forEach((h, k) => {   // a soft struck-bell spectrum
+        const o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'sine'; o.frequency.value = f * h;
+        const v = [.18, .05, .02][k];
+        g.gain.setValueAtTime(0, now + at); g.gain.linearRampToValueAtTime(v, now + at + .01);
+        g.gain.exponentialRampToValueAtTime(.0001, now + at + 2.6 / (k + 1));
+        o.connect(g).connect(AC.destination); o.start(now + at); o.stop(now + at + 2.8);
+      });
+    });
+  } catch (e) {}
+}
+function finishTimer() {
+  clearInterval(tInt);
+  const min = Math.round(TM.total / 60000);
+  const words = TM.book === LIB.active ? Math.max(0, countWords() - TM.startWords) : null;
+  TM = null; saveTM();
+  $('#tpTime').textContent = isUk() ? 'Готово' : 'Done';
+  $('#tpRing').style.strokeDashoffset = '56.55';
+  tpill.classList.remove('paused'); tpill.classList.add('done');
+  bell();
+  const uk = isUk();
+  const msg = uk ? `Час вийшов — ${min} хв${words != null ? `, ${words} ${words === 1 ? 'слово' : 'слів'}` : ''}. Гарна робота ✦`
+                 : `Time’s up — ${min} min${words != null ? `, ${words} word${words === 1 ? '' : 's'} written` : ''}. Well done ✦`;
+  toast(msg);
+  tickDate();
+  setTimeout(() => { if (!TM) tpill.classList.remove('on', 'done'); }, 6000);
+}
+function openTimer() {
+  const uk = isUk();
+  const presets = [[5, ''], [10, ''], [15, ''], [20, ''], [25, uk ? 'помідор' : 'pomodoro'], [30, uk ? 'ранкові' : 'morning pages'], [45, ''], [60, '']];
+  tpop.innerHTML = `<h4>${uk ? 'Таймер письма' : 'Writing timer'}</h4>
+    <div class="tpresets">${presets.map(([m, n]) => `<button data-min="${m}">${m}<small>${n || (uk ? 'хв' : 'min')}</small></button>`).join('')}</div>
+    <div class="tcustom">${uk ? 'Або' : 'Or'} <input type="number" min="1" max="600" value="${TM ? Math.round(TM.total / 60000) : 15}" id="tmin"> ${uk ? 'хв' : 'min'}<button class="go" id="tgo">${uk ? 'Почати' : 'Start'}</button></div>
+    <div class="note">${uk ? 'Просто пишіть і не зупиняйтесь, доки не пролунає дзвіночок.' : 'Just keep writing until the bell rings — no editing, no stopping.'}</div>`;
+  const r = $('#timerBtn').getBoundingClientRect();
+  tpop.classList.add('open');
+  tpop.style.left = clamp(r.left + r.width / 2 - tpop.offsetWidth / 2, 8, innerWidth - tpop.offsetWidth - 8) + 'px';
+  tpop.style.top = (r.top - tpop.offsetHeight - 10) + 'px';
+  const inp = $('#tmin');
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') startTimer(inp.value); if (e.key === 'Escape') tpop.classList.remove('open'); });
+}
+tpop.addEventListener('click', e => {
+  const b = e.target.closest('[data-min]'); if (b) return startTimer(b.dataset.min);
+  if (e.target.closest('#tgo')) startTimer($('#tmin').value);
+});
+document.addEventListener('mousedown', e => { if (!tpop.contains(e.target) && !e.target.closest('#timerBtn')) tpop.classList.remove('open'); });
+$('#timerBtn').addEventListener('click', e => { e.stopPropagation(); tpop.classList.contains('open') ? tpop.classList.remove('open') : openTimer(); });
+$('#tpToggle').addEventListener('click', toggleTimer);
+$('#tpStop').addEventListener('click', () => { stopTimer(); toast(isUk() ? 'Таймер зупинено' : 'Timer stopped'); });
+['#tpToggle', '#tpStop'].forEach(q => $(q).addEventListener('mousedown', e => e.preventDefault()));
+if (TM) runTimer();
 $('#libClose').addEventListener('click', closeLibrary);
 $('#viewBtn').addEventListener('click', () => setView(isScroll() ? 'book' : 'scroll'));
 function setPages(n) {
@@ -2014,7 +2144,7 @@ document.addEventListener('keydown', e => {
   if (lib.classList.contains('open')) { if (e.key === 'Escape' && !editing()) closeLibrary(); else if (e.key.toLowerCase() === 'n' && !editing() && !mod) closeLibrary(); return; }
   if (e.key === 'PageDown') { e.preventDefault(); flip(1); return; }
   if (e.key === 'PageUp') { e.preventDefault(); flip(-1); return; }
-  if (e.key === 'Escape') { menu.classList.remove('open'); if (panel.classList.contains('open') && !editing()) { closePanel(); return; } if (editing()) document.activeElement.blur(); else if (S.set.tool !== 'type') setTool('type'); return; }
+  if (e.key === 'Escape') { menu.classList.remove('open'); tpop.classList.remove('open'); if (panel.classList.contains('open') && !editing()) { closePanel(); return; } if (editing()) document.activeElement.blur(); else if (S.set.tool !== 'type') setTool('type'); return; }
   if (editing()) return;
   if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); undoInk(); return; }
   if (mod || e.altKey) return;
@@ -2032,6 +2162,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'f') toggleFullscreen();
   else if (k === 'v') setView(isScroll() ? 'book' : 'scroll');
   else if (k === 'n') openLibrary();
+  else if (k === 'w') { tpop.classList.contains('open') ? tpop.classList.remove('open') : openTimer(); }
   else if (k === 'c') { S.closed ? openBook() : closeBook(); }
   else if (S.closed && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBook(); }
   else if (k === 's') { panel.classList.contains('open') ? closePanel() : openPanel(); }
@@ -2062,7 +2193,7 @@ function tickDate() {
   const doy = Math.floor((n - y0) / 864e5) + 1, days = Math.round((y1 - y0) / 864e5);
   $('#yearFill').style.width = (doy / days * 100).toFixed(2) + '%';
   $('#yearbar').title = `Day ${doy} of ${days} · ${days - doy} days left this year`;
-  document.title = `${n.toLocaleDateString(loc(), { weekday:"short", day:"numeric", month:"short" })} · Paper Notebook`;
+  if (typeof TM === 'undefined' || !TM) document.title = `${n.toLocaleDateString(loc(), { weekday:"short", day:"numeric", month:"short" })} · Paper Notebook`;
 }
 
 /* ================= boot ================= */
