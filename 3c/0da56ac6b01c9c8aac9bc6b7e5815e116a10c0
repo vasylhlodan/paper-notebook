@@ -1,0 +1,23 @@
+index.html
+  s_c9dba71cfd73cf::t_b4adb246a7ba1d 345,348,350,357,470
+  s_c9dba71cfd73cf::t_d5b5b79450e3be 344,346-347,349,351-356,358-368,527,537,1872-1974,2147,2165,2196
+  s_c9dba71cfd73cf::t_0189970d6999c5 7-8
+README.md
+  s_c9dba71cfd73cf::t_3d593f3bbbe39e 38,78,139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3c0da56ac6b01c9c8aac9bc6b7e5815e116a10c0",
+  "prompts": {},
+  "sessions": {
+    "s_c9dba71cfd73cf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a22f3cb-6264-418a-845b-6d8ba14c11d2",
+        "model": "unknown"
+      },
+      "human_author": "Vasyl Hlodan <hlodanvasyl@gmail.com>"
+    }
+  }
+}
