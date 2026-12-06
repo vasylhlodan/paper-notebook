@@ -6,7 +6,8 @@
 
 **A realistic paper notebook that lives in your browser.**<br>
 Turn pages in 3D, write on A4 lined paper in handwriting fonts, draw with a pressure-sensitive pen,<br>
-and keep a shelf of leather-bound notebooks with gold-foil covers. Free, open source, private.
+and keep a shelf of leather-bound notebooks with gold-foil covers. Perfect for journaling and <b>morning pages</b>.<br>
+Free, open source, private.
 
 [**✨ Try the live demo →**](https://paper-notebook.vercel.app)
 
@@ -27,8 +28,20 @@ and keep a shelf of leather-bound notebooks with gold-foil covers. Free, open so
 
 Most note apps feel like a text box. **Paper Notebook** feels like the notebook on your desk: the cover swings open, pages curl when you turn them, ink sits on the ruled lines, and the date is stamped at the top of every page you write on. There's no account, no server and no build step. It's a single `index.html` you can open, host anywhere, or read in one sitting.
 
+## ☀️ Made for morning pages
+
+Morning pages, from Julia Cameron's [*The Artist's Way*](https://en.wikipedia.org/wiki/The_Artist%27s_Way), are three pages of longhand, stream-of-consciousness writing done first thing every morning. Paper Notebook is a calm home for that ritual:
+
+- **A fresh, dated page every morning.** Press <kbd>D</kbd> (Today) and the notebook opens to a clean page stamped with today's date, or back to the one you started earlier.
+- **It feels like longhand.** Write in a handwriting font on real ruled A4 paper, and watch the pages fill and turn as you go.
+- **Just keep writing.** Text flows onto the next page by itself, so you never stop to scroll or make room.
+- **No distractions.** Full screen (<kbd>F</kbd>), an auto-hiding toolbar, and the desk lamp (<kbd>L</kbd>) for an early, dark morning.
+- **Truly private.** Pages never leave your device: no account, no cloud, nothing to log in to. Morning pages aren't meant to be read by anyone, and these can't be.
+- **A dedicated notebook.** Keep a separate "Morning Pages" notebook on your shelf, with its own cover, next to your journal and to-do lists.
+
 ## Contents
 
+- [Made for morning pages](#️-made-for-morning-pages)
 - [Features](#-features)
 - [Keyboard shortcuts](#-keyboard-shortcuts)
 - [Getting started](#-getting-started)
@@ -174,7 +187,7 @@ Paper Notebook is deliberately **one file of vanilla HTML, CSS and JavaScript**:
 
 ## 🇺🇦 Українською
 
-**Paper Notebook** — реалістичний паперовий записник у браузері: тривимірне гортання сторінок, папір формату A4 (лінія, клітинка, крапка), рукописні шрифти з підтримкою української (ї, є, і, ґ), ручка й маркер, обкладинки зі шкіри із золотим тисненням та кілька записників на полиці. Дату можна показувати українською. Безкоштовно, з відкритим кодом, без реєстрації — усі записи зберігаються лише на вашому пристрої.
+**Paper Notebook** — реалістичний паперовий записник у браузері: тривимірне гортання сторінок, папір формату A4 (лінія, клітинка, крапка), рукописні шрифти з підтримкою української (ї, є, і, ґ), ручка й маркер, обкладинки зі шкіри із золотим тисненням та кілька записників на полиці. Дату можна показувати українською. Чудово підходить для «ранкових сторінок» (morning pages) — щоранку нова сторінка з датою, без відволікань і повністю приватно. Безкоштовно, з відкритим кодом, без реєстрації — усі записи зберігаються лише на вашому пристрої.
 
 👉 **[Спробувати онлайн](https://paper-notebook.vercel.app)**
 
