@@ -60,7 +60,7 @@ body{
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 
 /* ---------- header (printed in the page's top margin) ---------- */
-header{position:fixed;left:0;right:0;top:calc((100vh - var(--H)) / 2 + var(--ls) * .32);z-index:20;pointer-events:none;
+header{position:fixed;left:0;right:0;top:calc(var(--inset-top, 0px) + (100vh - var(--inset-top, 0px) - var(--H)) / 2 + var(--ls) * .32);z-index:20;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;gap:calc(var(--ls) * .16);color:var(--head)}
 .hrow{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
 .dayname{font-family:var(--serif);font-style:italic;font-weight:500;font-size:calc(var(--ls) * .8);letter-spacing:-.01em;line-height:1;color:#5f574b}
@@ -70,12 +70,12 @@ header{position:fixed;left:0;right:0;top:calc((100vh - var(--H)) / 2 + var(--ls)
 .yearbar i{display:block;height:100%;background:#a39885}
 body.single .dateline .opt{display:none}
 /* when there is room above the page (phones, tall windows) the date sits above it instead of in the margin */
-body.head-out:not(.scrollmode):not(.closed) header{top:calc((100vh - var(--H)) / 2 - 54px)}
+body.head-out:not(.scrollmode):not(.closed) header{top:calc(var(--inset-top, 0px) + (100vh - var(--inset-top, 0px) - var(--H)) / 2 - 54px)}
 body.head-out:not(.scrollmode):not(.closed) .dayname{color:var(--bgfg)!important}
 body.head-out:not(.scrollmode):not(.closed) header .dateline{color:var(--ui-mute)}
 
 /* ---------- stage & book ---------- */
-#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:fixed;inset:0;top:var(--inset-top, 0px);display:flex;align-items:center;justify-content:center}
 #book{position:relative;width:calc(var(--W)*2);height:var(--H);perspective:3200px;perspective-origin:50% 50%}
 body.single #book{width:var(--W)}
 #cover{display:none;position:absolute;inset:-9px calc(-14px - var(--sL)) -9px calc(-14px - var(--sL));z-index:0;border-radius:7px;
@@ -598,6 +598,12 @@ const $ = s => document.querySelector(s);
 const book = $('#book'), slots = { L: $('#slotL'), R: $('#slotR') };
 const root = document.documentElement;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/* ---- native shell bridge: the macOS app hosts this page and adds files, menus, notifications.
+   In a normal browser NATIVE is undefined and every call below is a no-op. ---- */
+const NATIVE = window.webkit?.messageHandlers?.paper;
+const native = (type, data = {}) => { try { NATIVE?.postMessage({ type, ...data }); } catch (e) {} };
+let INSET_TOP = window.__INSET_TOP || 0;
+document.documentElement.style.setProperty('--inset-top', INSET_TOP + 'px');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ================= state ================= */
@@ -650,7 +656,7 @@ function save() {
 /* ================= layout ================= */
 const G = { W:420, H:580, ls:24, rows:20, single:false, dpr:1 };
 function layout() {
-  const vw = innerWidth, vh = innerHeight;
+  const vw = innerWidth, vh = innerHeight - INSET_TOP;
   // A4 = 1 : √2. Fill the whole window: a two-page spread on wide screens, one page on narrow/portrait ones.
   const scroll = S.set.view === 'scroll';
   document.body.classList.toggle('scrollmode', scroll);
@@ -1126,7 +1132,7 @@ function beginFlip(dir, target) {
   }
   let p = 0; setLeaf(leaf, a0, a1, 0);
   const done = commit => {
-    if (commit) { onEnd(); S.cur = target; } else onRevert();
+    if (commit) { onEnd(); S.cur = target; native('haptic'); } else onRevert();
     leaf.remove(); busy = false; book.classList.remove('flipping'); updateChrome(); save();
   };
   return {
@@ -2011,6 +2017,7 @@ function startTimer(min) {
 }
 function runTimer() {
   clearInterval(tInt);
+  native('timer', TM ? { end: TM.end, paused: TM.paused, total: TM.total } : { end: null });
   if (!TM) { tpill.classList.remove('on', 'paused'); tickDate(); return; }
   tpill.classList.add('on'); tpill.classList.remove('done');
   const tick = () => {
@@ -2052,7 +2059,7 @@ function finishTimer() {
   clearInterval(tInt);
   const min = Math.round(TM.total / 60000);
   const words = TM.book === LIB.active ? Math.max(0, countWords() - TM.startWords) : null;
-  TM = null; saveTM();
+  TM = null; saveTM(); native('timer', { end: null, done: true });
   $('#tpTime').textContent = isUk() ? 'Готово' : 'Done';
   $('#tpRing').style.strokeDashoffset = '56.55';
   tpill.classList.remove('paused'); tpill.classList.add('done');
@@ -2155,6 +2162,7 @@ cornerDrag($('#cPrev'), -1); cornerDrag($('#cNext'), 1);
 cornerDrag($('#ePrev'), -1); cornerDrag($('#eNext'), 1);
 $('#fsBtn').addEventListener('click', toggleFullscreen);
 function toggleFullscreen() {
+  if (NATIVE) return native('fullscreen');
   const d = document;
   if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
   else { const r = root; (r.requestFullscreen || r.webkitRequestFullscreen)?.call(r)?.catch?.(() => toast('Full screen isn’t available here')); }
@@ -2196,7 +2204,7 @@ document.addEventListener('mousedown', e => { if (!menu.contains(e.target) && e.
 menu.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act; menu.classList.remove('open');
-  if (act === 'print') window.print();
+  if (act === 'print') NATIVE ? native('print') : window.print();
   else if (act === 'md') exportMd();
   else if (act === 'backup') download(`notebook-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(S), 'application/json');
   else if (act === 'restore') $('#importFile').click();
@@ -2207,6 +2215,7 @@ menu.addEventListener('click', e => {
   else if (act === 'clear') tearOut();
 });
 function download(name, text, type) {
+  if (NATIVE) return native('save', { name, text, mime: type });
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -2337,6 +2346,24 @@ if (!S.closed && !G.single && !reduced()) {
   };
   requestAnimationFrame(tick);
 }
+
+/* ---- API used by the macOS menu bar (window.paper.*) ---- */
+window.paper = {
+  next: () => flip(1), prev: () => flip(-1), today: goToday, first: () => goTo(0),
+  search: q => openSearch(q || ''), library: openLibrary, newNotebook,
+  cover: () => S.closed ? openBook() : closeBook(),
+  view: v => setView(v || (isScroll() ? 'book' : 'scroll')),
+  lamp: () => { S.set.lamp = !S.set.lamp; applySettings(); save(); },
+  style: () => panel.classList.contains('open') ? closePanel() : openPanel(),
+  tool: setTool, bookmark: toggleBookmark, tab: addTab, tearOut,
+  exportMd, backup: () => download(`notebook-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(S), 'application/json'),
+  restore: () => $('#importFile').click(), uploadFont: () => $('#fontFile').click(),
+  timer: m => m ? startTimer(m) : openTimer(), stopTimer: () => { if (TM) { stopTimer(); toast(isUk() ? 'Таймер зупинено' : 'Timer stopped'); } },
+  sound: () => { S.set.sound = !S.set.sound; applySettings(); save(); toast(S.set.sound ? 'Page sounds on' : 'Page sounds off'); },
+  flush: () => flushSave(),
+  setInsetTop: n => { INSET_TOP = n; root.style.setProperty('--inset-top', n + 'px'); if (!busy) { layout(); if (!S.closed) renderSpread(); renderCovers(); applyFont(); } },
+  state: () => ({ closed: S.closed, view: S.set.view, lamp: !!S.set.lamp, tool: S.set.tool, sound: !!S.set.sound, timer: !!TM, title: coverState().title }),
+};
 })();
 </script>
 </body>

@@ -9,7 +9,7 @@ Turn pages in 3D, write on A4 lined paper in handwriting fonts, draw with a pres
 and keep a shelf of leather-bound notebooks with gold-foil covers. Perfect for journaling and <b>morning pages</b>.<br>
 Free, open source, private.
 
-[**✨ Try the live demo →**](https://paper-notebook.vercel.app)
+[**✨ Try the live demo →**](https://paper-notebook.vercel.app) &nbsp;·&nbsp; [**🍎 Download for Mac**](https://github.com/vasylhlodan/paper-notebook/releases/latest/download/PaperNotebook-macOS.zip)
 
 [![Live demo](https://img.shields.io/badge/demo-paper--notebook.vercel.app-black?style=flat-square&logo=vercel)](https://paper-notebook.vercel.app)
 [![MIT License](https://img.shields.io/badge/license-MIT-c9a227?style=flat-square)](LICENSE)
@@ -46,6 +46,7 @@ Morning pages, from Julia Cameron's [*The Artist's Way*](https://en.wikipedia.or
 - [Features](#-features)
 - [Keyboard shortcuts](#-keyboard-shortcuts)
 - [Getting started](#-getting-started)
+- [Mac app](#-mac-app)
 - [Deploy your own](#-deploy-your-own)
 - [Private by design](#-private-by-design)
 - [How it works](#-how-it-works)
@@ -148,6 +149,26 @@ Keep as many notebooks as you like: a journal, a sketchbook, recipes, work. Each
 | <kbd>C</kbd> | Close / open the notebook | | <kbd>L</kbd> | Desk lamp |
 | <kbd>F</kbd> | Full screen | | <kbd>Esc</kbd> | Stop editing / close panels |
 | <kbd>W</kbd> | Writing timer | | <kbd>⌘</kbd>-click a `#tag` | Pages with that tag |
+
+## 🍎 Mac app
+
+There's also a **native macOS app**: the same notebook in a proper Mac window.
+
+<img src="docs/screenshots/mac-app.png" alt="Paper Notebook running as a native macOS app" width="100%">
+
+- **A full menu bar** with Mac shortcuts: ⌘N new notebook, ⌘F find, ⌘P print, ⌘[ ⌘] turn pages, ⌘T today, ⌘, settings. Dictation and Emoji come for free.
+- **Notebooks saved as real files** in `~/Library/Application Support`, so Time Machine backs them up.
+- **Native dialogs** to save, open and print.
+- **A writing timer** that shows a countdown badge on the Dock icon and sends a notification when time's up.
+- **Trackpad haptics** when a page turns.
+- **Works fully offline,** with every font bundled.
+- **Universal** (Apple Silicon and Intel), macOS 13 or later, about 3 MB.
+
+**[⬇ Download Paper Notebook for Mac](https://github.com/vasylhlodan/paper-notebook/releases/latest/download/PaperNotebook-macOS.zip)**: unzip it and drag the app to **Applications**.
+
+> **First launch:** the app is free and open source but not notarized by Apple, so macOS asks once. **Right-click the app → Open → Open.** On recent macOS, go to *System Settings → Privacy & Security* and click **Open Anyway**. Alternatively, run `xattr -dr com.apple.quarantine "/Applications/Paper Notebook.app"`.
+
+To build it yourself, run `cd macos && ./build.sh --install`. See [macos/README.md](macos/README.md) for all shortcuts and details.
 
 ## 🚀 Getting started
 
