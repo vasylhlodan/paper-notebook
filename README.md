@@ -93,7 +93,7 @@ Twelve hand-tuned covers: Noir leather, Cognac, Midnight, Forest, Bordeaux, **Ky
 - **16 fonts:** handwriting, calligraphy, book serifs, rounded sans, an Old Slavic display face and typewriter fonts. Every one supports Cyrillic and Ukrainian (ї є і ґ).
 - **Upload your own font** (`.ttf`, `.otf`, `.woff`, `.woff2`). It's sized automatically and sits on the ruled lines.
 - **Paper:** lined, squared, dotted or plain, in 12 paper colours (ivory, kraft, mint, midnight…) or any colour you pick.
-- **Ruling:** narrow, regular or wide line spacing; a margin line on the left, right, both, outer or inner side; colours for the lines and the margin.
+- **Ruling:** narrow, regular or wide line spacing; a margin line on the outer edge of each page (like a real notebook) or on the left, right, both or inner side; colours for the lines and the margin.
 - **Per-page styling:** give a single spread its own paper.
 
 <img src="docs/screenshots/fonts.png" alt="Font picker showing 16 Cyrillic-capable fonts beside an open notebook" width="100%">
