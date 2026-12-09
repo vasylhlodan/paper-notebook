@@ -590,7 +590,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const defaults = () => ({ pages:{}, cur:0, tabs:[], bookmark:null,
   set:{ paper:'lines', ink:'#1f3a93', tool:'type', lamp: matchMedia('(prefers-color-scheme: dark)').matches, sound:true,
     fontId:'caveat', fontScale:1, textInk:'#1c2a4a', paperColor:'#fbf8f0', ruleColor:'#b7cadf',
-    margin:true, marginSide:'left', marginColor:'#e5a2a2', spacing:'regular', grain:true, bg:'#1c1b19', header:true, dateLang:'auto',
+    margin:true, marginSide:'outer', marginColor:'#e5a2a2', spacing:'regular', grain:true, bg:'#1c1b19', header:true, dateLang:'auto',
     pages:192, view:'book', cover:null }, closed:true });
 let firstRun = false;
 function readState(key) {
@@ -1494,6 +1494,7 @@ function lum(hex) {
   const c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
   return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
 }
+const marginSideOf = () => S.set.marginChosen ? (S.set.marginSide || 'outer') : 'outer';
 function pageStyle(i) { const o = peek(i)?.st || {}; return { paper:o.paper || S.set.paper, paperColor:o.paperColor || S.set.paperColor, ruleColor:o.ruleColor || S.set.ruleColor }; }
 function stylePage(p, i) {
   const st = pageStyle(i), dark = lum(st.paperColor) < .18;
@@ -1505,7 +1506,7 @@ function stylePage(p, i) {
   // which side(s) the margin line sits on; "outer"/"inner" mirror across the spine
   let ml = false, mr = false;
   if (S.set.margin && st.paper === 'lines') {
-    const side = S.set.marginSide || 'left', odd = i % 2 === 1;
+    const side = marginSideOf(), odd = i % 2 === 1;
     if (side === 'left') ml = true;
     else if (side === 'right') mr = true;
     else if (side === 'both') ml = mr = true;
@@ -1534,6 +1535,7 @@ function setVal(k, v, live) {
     c[key] = v; if (['material', 'color', 'foil', 'frame', 'band', 'bandColor', 'gilded', 'font'].includes(key)) c.preset = null;
     renderCovers(); save(); if (!live) renderPanel(); return;
   }
+  if (k === 'marginSide') S.set.marginChosen = true;
   if (k === 'fontScale') v = +v;
   if (PAGE_KEYS.includes(k) && panelScope === 'page') visiblePages().forEach(i => { const d = pg(i); d.st = { ...(d.st || {}), [k]: v }; });
   else S.set[k] = v;
@@ -1603,7 +1605,7 @@ function renderPanel() {
     <h3>Ruling</h3>
     ${seg('spacing', [['narrow', 'Narrow'], ['regular', 'Regular'], ['wide', 'Wide']], S.set.spacing)}
     <div class="row"><span>Margin line</span>${tog('margin', S.set.margin)}</div>
-    ${S.set.margin ? `<div class="lbl2">Margin side</div>${seg('marginSide', [['left', 'Left'], ['right', 'Right'], ['both', 'Both'], ['outer', 'Outer'], ['inner', 'Inner']], S.set.marginSide || 'left', 'sm')}` : ''}
+    ${S.set.margin ? `<div class="lbl2">Margin side</div>${seg('marginSide', [['left', 'Left'], ['right', 'Right'], ['both', 'Both'], ['outer', 'Outer'], ['inner', 'Inner']], marginSideOf(), 'sm')}` : ''}
     ${S.set.margin ? `<div class="lbl2">Margin colour</div>${swatches('marginColor', PRESETS.marginColor, S.set.marginColor)}` : ''}
     <div class="row"><span>Paper texture</span>${tog('grain', S.set.grain)}</div>
 
