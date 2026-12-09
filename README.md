@@ -79,6 +79,17 @@ Grab a page edge or corner and drag: the page follows your hand in 3D, with ligh
 - **Search everything** with <kbd>⌘K</kbd>, and jump straight to the page.
 - **Index tabs and a ribbon bookmark** stick out of the page edge, like in a real notebook.
 
+### Tags across all your notebooks
+Write a tag anywhere on a page, just like jotting it in the margin: `#ideas`, `#travel/lviv`, `#reading/kobzar`, or in Ukrainian, `#ідеї/застосунок`.
+
+- **Tags are plain ink.** There are no forms or tag fields, and tags are saved as normal text, so they export to Markdown and work in Obsidian or Bear.
+- **They're highlighted on the page** in a warm ink colour, without changing what's saved.
+- **Nested tags:** searching `#ideas` also finds `#ideas/app` and `#ideas/pricing`.
+- **Search every notebook at once:** type `#` in search (<kbd>⌘K</kbd>) to browse all tags with page counts. Pick one to see every tagged page from every notebook, newest first, then jump straight there.
+- <kbd>⌘</kbd>/<kbd>Ctrl</kbd>-click a tag on the page to see everything else with that tag.
+- **The shelf shows your top tags** above your notebooks.
+- **No false matches:** `#12`, `C#` and colour codes like `#fff000` are left alone.
+
 ### Design your cover
 Twelve hand-tuned covers: Noir leather, Cognac, Midnight, Forest, Bordeaux, **Kyiv** (blue cloth with sunflower-yellow details), Kraft, Sand linen, Sage, Blush, Arctic and Graphite. Or design your own:
 
@@ -136,7 +147,7 @@ Keep as many notebooks as you like: a journal, a sketchbook, recipes, work. Each
 | <kbd>⌘Z</kbd> | Undo ink | | <kbd>V</kbd> | Book ⇄ scroll view |
 | <kbd>C</kbd> | Close / open the notebook | | <kbd>L</kbd> | Desk lamp |
 | <kbd>F</kbd> | Full screen | | <kbd>Esc</kbd> | Stop editing / close panels |
-| <kbd>W</kbd> | Writing timer | | | |
+| <kbd>W</kbd> | Writing timer | | <kbd>⌘</kbd>-click a `#tag` | Pages with that tag |
 
 ## 🚀 Getting started
 

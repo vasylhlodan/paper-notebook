@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paper Notebook — a realistic paper notepad in your browser</title>
 <meta name="description" content="A free, open-source, realistic paper notebook for the web: 3D page turning, A4 lined, squared and dotted paper, handwriting fonts, pen and highlighter, a writing timer, leather covers with gold foil, multiple notebooks. Perfect for journaling and morning pages. Private and offline-first — no account, no tracking.">
-<meta name="keywords" content="morning pages, the artist's way, writing timer, freewriting, journaling, daily journal, notebook, notepad, paper notebook, digital notebook, online notepad, journal, bullet journal, diary, page flip, realistic notebook, handwriting, notes app, offline notes, private notes, A4, lined paper, grid paper, dot grid, ukrainian, записник, блокнот, щоденник">
+<meta name="keywords" content="morning pages, the artist's way, writing timer, freewriting, journaling, tags, nested tags, daily journal, notebook, notepad, paper notebook, digital notebook, online notepad, journal, bullet journal, diary, page flip, realistic notebook, handwriting, notes app, offline notes, private notes, A4, lined paper, grid paper, dot grid, ukrainian, записник, блокнот, щоденник">
 <meta name="author" content="Vasyl Hlodan">
 <meta name="theme-color" content="#1c1b19">
 <meta name="color-scheme" content="light dark">
@@ -381,6 +381,19 @@ body.dock-on .dock{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .res.sel,.res:hover{background:var(--ui-hover)}
 .res .meta{font:600 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ui-mute)}
 .res .snip{font:400 15px/1.4 var(--serif);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- tags ---------- */
+::highlight(paper-tag){color:#a4520f;background-color:rgba(214,150,60,.15)}
+.res.tagrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px}
+.tagname{font:600 14.5px/1.2 var(--sans);color:#b0611d}
+.tagname .tp{opacity:.55;font-weight:500}
+.tagcount{font-size:12px;color:var(--ui-mute);white-space:nowrap}
+.res .snip mark.tg{background:rgba(214,150,60,.22);color:#a4520f}
+.reshead{padding:10px 12px 4px;font:700 10px/1 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--ui-mute)}
+.libtags{display:flex;flex-wrap:wrap;gap:8px;margin:-18px 0 38px}
+.libtags:empty{display:none}
+.libtags button{padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--bgfg) 9%,transparent);color:var(--bgfg);font:500 13px/1 var(--sans);transition:background .15s}
+.libtags button:hover{background:color-mix(in srgb,var(--bgfg) 17%,transparent)}
+.libtags button b{font-weight:500;opacity:.5;margin-left:6px}
 .res mark{background:rgba(255,208,70,.5);color:inherit;border-radius:2px}
 .palette .hint{padding:9px 16px;font-size:11.5px;color:var(--ui-mute);border-top:1px solid var(--ui-line)}
 .empty{padding:22px;text-align:center;color:var(--ui-mute);font:italic 15px var(--serif)}
@@ -552,11 +565,12 @@ body.dock-on .dock{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 <div class="lib" id="library"><div class="libin">
   <div class="libhead"><div><h2 id="libTitle">Your notebooks</h2><p id="libSub"></p></div>
   <button class="b" id="libClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="libtags" id="libTags"></div>
   <div class="shelf" id="shelf"></div>
 </div></div>
 <div class="overlay" id="search">
   <div class="palette">
-    <input id="q" placeholder="Search your notebook…" autocomplete="off" spellcheck="false">
+    <input id="q" placeholder="Search your notebook… or type # for tags" autocomplete="off" spellcheck="false">
     <div id="results"></div>
     <div class="hint">↑ ↓ to move · ↵ to turn to page · esc to close</div>
   </div>
@@ -618,6 +632,7 @@ if (firstRun) {
     `<div>${cb(0)}P to draw, H to highlight, E to erase</div>` +
     `<div>${cb(0)}⌘K finds anything you ever wrote</div>` +
     `<div>${cb(0)}L dims the room &amp; turns on the lamp</div>` +
+    `<div>${cb(0)}Write #ideas/app to tag a page — ⌘K #ideas</div>` +
     `<div><br></div><div>Tear this page out whenever you like →</div>` };
 }
 const pg = i => S.pages[i] || (S.pages[i] = { h:'', s:[], d:null });
@@ -679,6 +694,7 @@ function buildPage(i, live, blank) {
   setStamp(p, d?.d);
   drawAll(cv, d?.s || []);
   if (live) wire(p, i);
+  scheduleTags();
   return p;
 }
 function setStamp(p, t) {
@@ -768,6 +784,7 @@ function wire(p, i) {
     normalize(ed);
     if (e.inputType === 'insertText' && e.data === ' ') autoFormat();
     commit();
+    scheduleTags();
     overflow(ed, i);
     document.body.classList.add('writing');
     clearTimeout(writingT); writingT = setTimeout(() => document.body.classList.remove('writing'), 1600);
@@ -780,6 +797,7 @@ function wire(p, i) {
   ed.addEventListener('mousedown', e => writeAnywhere(e, ed));
   ed.addEventListener('click', e => {
     if (e.target.classList?.contains('cb')) { e.target.classList.toggle('on'); commit(); }
+    else if (e.metaKey || e.ctrlKey) { const t = tagAtPoint(e.clientX, e.clientY); if (t) { e.preventDefault(); openSearch('#' + t); } }
   });
   ed.addEventListener('blur', () => { trimTrailing(ed); commit(); });
   ed.addEventListener('keydown', e => edgeKeys(e, ed, i));
@@ -1325,9 +1343,93 @@ function goToday() {
 }
 const htmlText = h => { const d = document.createElement('div'); d.innerHTML = h.replace(/<(div|br|p)[^>]*>/gi, '\n$&'); d.querySelectorAll('.cb').forEach(c => c.replaceWith(c.classList.contains('on') ? '☑' : '☐')); return d.textContent.replace(/ /g, ' ').replace(/\n{3,}/g, '\n\n').trim(); };
 let results = [], selIdx = 0;
-function openSearch() { $('#search').classList.add('open'); const q = $('#q'); q.value = ''; runSearch(''); setTimeout(() => q.focus(), 10); }
+/* ================= tags =================
+   #ideas or #ideas/app written anywhere on a page. Stored as plain text (exports cleanly to Markdown,
+   Obsidian, Bear), highlighted with the CSS Custom Highlight API so the page DOM is never touched. */
+const TAG_RE = /(^|[^\p{L}\p{N}_&#\/])#(\p{L}[\p{L}\p{N}_-]*(?:\/[\p{L}\p{N}_-]+)*)/gu;
+function tagsIn(text) {
+  const out = []; let m; TAG_RE.lastIndex = 0;
+  while ((m = TAG_RE.exec(text))) {
+    const tag = m[2].replace(/[-_]+$/, '');
+    if (/^(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(tag) && /\d/.test(tag)) continue;   // colour codes like #fff000
+    out.push({ tag, at: m.index + m[1].length });
+  }
+  return out;
+}
+let tagRaf = 0;
+function scheduleTags() { if (!tagRaf) tagRaf = requestAnimationFrame(() => { tagRaf = 0; highlightTags(); }); }
+function highlightTags() {
+  if (!window.Highlight || !CSS.highlights) return;
+  const ranges = [];
+  document.querySelectorAll('.ed').forEach(ed => {
+    const tw = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      for (const t of tagsIn(n.data)) {
+        const r = new Range(); r.setStart(n, t.at); r.setEnd(n, t.at + 1 + t.tag.length); ranges.push(r);
+      }
+    }
+  });
+  CSS.highlights.set('paper-tag', new Highlight(...ranges));
+}
+function tagAtPoint(x, y) {
+  let node, off;
+  if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); if (c) { node = c.offsetNode; off = c.offset; } }
+  else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { node = r.startContainer; off = r.startOffset; } }
+  if (!node || node.nodeType !== 3) return null;
+  const hit = tagsIn(node.data).find(t => off >= t.at && off <= t.at + 1 + t.tag.length);
+  return hit ? hit.tag.toLowerCase() : null;
+}
+// every tagged page in every notebook; parents count their children (#ideas includes #ideas/app)
+function tagIndex() {
+  const pages = [], counts = new Map();
+  for (const b of LIB.books) {
+    const st = b.id === LIB.active ? S : readState(b.key); if (!st) continue;
+    const title = st.set.cover?.title || (isUk() ? 'Записник' : 'Notebook');
+    for (const k in st.pages) {
+      const p = st.pages[k]; if (!p.h) continue;
+      const txt = htmlText(p.h), tags = [...new Set(tagsIn(txt).map(t => t.tag.toLowerCase()))];
+      if (!tags.length) continue;
+      pages.push({ book: b.id, title, i: +k, d: p.d || 0, txt, tags });
+      const keys = new Set();
+      tags.forEach(t => { const parts = t.split('/'); for (let n = 1; n <= parts.length; n++) keys.add(parts.slice(0, n).join('/')); });
+      keys.forEach(key => counts.set(key, (counts.get(key) || 0) + 1));
+    }
+  }
+  return { pages, counts };
+}
+const tagLabel = t => { const k = t.lastIndexOf('/'); return k < 0 ? `#${esc(t)}` : `<span class="tp">#${esc(t.slice(0, k + 1))}</span>${esc(t.slice(k + 1))}`; };
+const pagesWord = n => isUk() ? `${n} стор.` : `${n} page${n === 1 ? '' : 's'}`;
+function openSearch(prefill = '') { $('#search').classList.add('open'); const q = $('#q'); q.value = prefill; runSearch(prefill); setTimeout(() => { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 10); }
 function closeSearch() { $('#search').classList.remove('open'); }
+function runTagSearch(q) {
+  const t = q.slice(1).trim().replace(/^#+/, ''), uk = isUk();
+  const { pages, counts } = tagIndex();
+  const exact = counts.has(t);
+  const tagRows = [...counts.entries()]
+    .filter(([k]) => k.startsWith(t) && !(exact && k === t))
+    .sort((a, b) => a[0].localeCompare(b[0])).slice(0, 14)
+    .map(([tag, n]) => ({ kind:'tag', tag, n }));
+  const pageRows = pages.filter(p => !t || p.tags.some(x => x === t || x.startsWith(t.endsWith('/') ? t : t + '/') || (!exact && x.startsWith(t))))
+    .sort((a, b) => b.d - a.d).slice(0, 40).map(p => ({ kind:'page', ...p }));
+  results = [...tagRows, ...pageRows]; selIdx = 0;
+  const box = $('#results');
+  if (!results.length) { box.innerHTML = `<div class="empty">${counts.size ? (uk ? 'Такого тегу ще немає.' : 'No such tag yet.') : (uk ? 'Тегів ще немає — напишіть #ідеї на будь-якій сторінці.' : 'No tags yet — write #ideas on any page.')}</div>`; return; }
+  let html = '';
+  results.forEach((r, k) => {
+    if (k === 0 && r.kind === 'tag') html += `<div class="reshead">${uk ? 'Теги' : 'Tags'}</div>`;
+    if (r.kind === 'page' && (k === 0 || results[k - 1].kind === 'tag')) html += `<div class="reshead">${exact ? tagLabel(t) + ' · ' : ''}${pagesWord(pageRows.length)}</div>`;
+    if (r.kind === 'tag') { html += `<button class="res tagrow${k === 0 ? ' sel' : ''}" data-k="${k}"><span class="tagname">${tagLabel(r.tag)}</span><span class="tagcount">${pagesWord(r.n)}</span></button>`; return; }
+    const flat = r.txt.replace(/\s+/g, ' '), low = flat.toLowerCase();
+    let at = t ? low.indexOf('#' + t) : -1; if (at < 0) at = low.indexOf('#' + r.tags[0]);
+    const len = at >= 0 ? (low.slice(at + 1).match(/^[\p{L}\p{N}_\/-]+/u) || [''])[0].length + 1 : 0, s0 = Math.max(0, at - 30);
+    const snip = at >= 0 ? (s0 ? '…' : '') + esc(flat.slice(s0, at)) + '<mark class="tg">' + esc(flat.slice(at, at + len)) + '</mark>' + esc(flat.slice(at + len, at + len + 80)) : esc(flat.slice(0, 110));
+    const date = r.d ? new Date(r.d).toLocaleDateString(loc(), { weekday:'short', day:'numeric', month:'short' }) : '';
+    html += `<button class="res${k === 0 ? ' sel' : ''}" data-k="${k}"><div class="meta">${esc(r.title)} · ${uk ? 'стор.' : 'Page'} ${r.i + 1}${date ? ' · ' + date : ''}</div><div class="snip">${snip}</div></button>`;
+  });
+  box.innerHTML = html;
+}
 function runSearch(q) {
+  if (q.trim().startsWith('#')) return runTagSearch(q.trim());
   q = q.trim().toLowerCase();
   results = [];
   for (let i = 0; i < TOTAL; i++) {
@@ -1351,7 +1453,13 @@ function runSearch(q) {
     return `<button class="res${k === 0 ? ' sel' : ''}" data-k="${k}"><div class="meta">Page ${r.i + 1}${date ? ' · ' + date : ''}${!q && k === 0 ? ' · most recent' : ''}</div><div class="snip">${html}</div></button>`;
   }).join('');
 }
-function pickResult(k) { const r = results[k]; if (!r) return; closeSearch(); goTo(r.i); }
+function pickResult(k) {
+  const r = results[k]; if (!r) return;
+  if (r.kind === 'tag') { const q = $('#q'); q.value = '#' + r.tag; runSearch(q.value); return; }
+  closeSearch();
+  if (r.book && r.book !== LIB.active) switchTo(r.book);
+  goTo(r.i);
+}
 $('#q').addEventListener('input', e => runSearch(e.target.value));
 $('#q').addEventListener('keydown', e => {
   const items = [...document.querySelectorAll('.res')];
@@ -1786,6 +1894,12 @@ function renderLibrary() {
   const uk = isUk(), n = LIB.books.length;
   $('#libTitle').textContent = uk ? 'Ваші записники' : 'Your notebooks';
   $('#libSub').textContent = uk ? `${n} ${n === 1 ? 'записник' : n < 5 ? 'записники' : 'записників'}` : `${n} notebook${n === 1 ? '' : 's'}`;
+  const lt = $('#libTags'); lt.replaceChildren();
+  [...tagIndex().counts.entries()].filter(([k]) => !k.includes('/')).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 18).forEach(([tag, n]) => {
+    const b = document.createElement('button'); b.innerHTML = `#${esc(tag)}<b>${n}</b>`;
+    b.addEventListener('click', () => { closeLibrary(); openSearch('#' + tag); });
+    lt.appendChild(b);
+  });
   const shelf = $('#shelf'); shelf.replaceChildren();
   LIB.books.forEach(b => {
     const info = bookInfo(b), active = b.id === LIB.active;
